@@ -14,6 +14,7 @@ import { useAppDispatch, useAppSelector } from '../store/hooks';
 import { setTodayType, confirmToday, checkIn, cancelCheckIn } from '../store/slices/workoutSlice';
 import { WorkoutType, DailyStatus } from '../types';
 import { WORKOUT_LABELS, WORKOUT_COLORS, WORKOUT_TEMPLATES } from '../constants';
+import { WorkoutCheckInButton } from './WorkoutCheckInButton';
 
 export default function WorkoutCircle() {
   const dispatch = useAppDispatch();
@@ -83,60 +84,43 @@ export default function WorkoutCircle() {
 
   return (
     <View style={styles.container}>
-      {/* 类型选择器 */}
-      <View style={styles.selectorRow}>
-        <TouchableOpacity
-          onPress={handlePrev}
-          disabled={!isLocked}
-          style={[styles.navButton, !isLocked && styles.hidden]}
-        >
-          <Ionicons name="chevron-back" size={28} color="#6b7280" />
-        </TouchableOpacity>
+      {/* 类型选择器 - 左右箭头 */}
+      {isLocked && (
+        <View style={styles.selectorRow}>
+          <TouchableOpacity
+            onPress={handlePrev}
+            style={styles.navButton}
+          >
+            <Ionicons name="chevron-back" size={28} color="#6b7280" />
+          </TouchableOpacity>
 
-        <View style={styles.typeInfo}>
-          <Text style={styles.typeLabel}>今天锻炼</Text>
-          <Text style={styles.typeName}>{WORKOUT_LABELS[selectedType]}</Text>
+          <View style={{ width: 200 }} />
+
+          <TouchableOpacity
+            onPress={handleNext}
+            style={styles.navButton}
+          >
+            <Ionicons name="chevron-forward" size={28} color="#6b7280" />
+          </TouchableOpacity>
         </View>
+      )}
 
-        <TouchableOpacity
-          onPress={handleNext}
-          disabled={!isLocked}
-          style={[styles.navButton, !isLocked && styles.hidden]}
-        >
-          <Ionicons name="chevron-forward" size={28} color="#6b7280" />
-        </TouchableOpacity>
-      </View>
-
-      {/* 大圆形按钮 */}
+      {/* 新的炫酷打卡按钮 */}
       <View style={styles.circleContainer}>
-        <TouchableOpacity
-          onPress={isReady ? handleCheckIn : undefined}
-          disabled={isLocked || isCheckedIn}
-          activeOpacity={isReady ? 0.7 : 1}
-          style={[
-            styles.circle,
-            { backgroundColor: circleColor },
-            isReady && styles.circleReady,
-          ]}
-        >
-          {isLocked && <Ionicons name="lock-closed" size={40} color="#9ca3af" />}
-          {isReady && <Ionicons name="barbell" size={48} color="#ffffff" />}
-          {isCheckedIn && <Ionicons name="checkmark" size={56} color="#ffffff" />}
+        <WorkoutCheckInButton
+          status={status as any}
+          label={WORKOUT_LABELS[selectedType]}
+          onPress={handleCheckIn}
+        />
 
-          <Text style={styles.circleText}>
-            {isCheckedIn ? '已完成' : isReady ? '开始' : '锁定'}
-          </Text>
-          {isReady && <Text style={styles.circleHint}>点击打卡</Text>}
-        </TouchableOpacity>
-
-        {/* 确认按钮 */}
+        {/* 确认按钮 - 仅在锁定状态显示 */}
         {isLocked && (
           <TouchableOpacity onPress={handleConfirm} style={styles.confirmButton}>
             <Ionicons name="checkmark" size={20} color="#ffffff" />
           </TouchableOpacity>
         )}
 
-        {/* 取消打卡按钮 */}
+        {/* 撤销打卡按钮 - 仅在已完成状态显示 */}
         {isCheckedIn && (
           <TouchableOpacity 
             onPress={handleCancelCheckIn} 
@@ -250,97 +234,63 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
-    width: 260,
-    marginBottom: 16,
+    width: '100%',
+    paddingHorizontal: 20,
+    marginBottom: -20,
+    zIndex: 10,
   },
   navButton: {
-    padding: 8,
-  },
-  hidden: {
-    opacity: 0,
-  },
-  typeInfo: {
-    alignItems: 'center',
-  },
-  typeLabel: {
-    fontSize: 10,
-    fontWeight: '600',
-    color: '#9ca3af',
-    textTransform: 'uppercase',
-    letterSpacing: 1,
-  },
-  typeName: {
-    fontSize: 18,
-    fontWeight: 'bold',
-    color: '#1f2937',
-    marginTop: 4,
+    padding: 12,
+    backgroundColor: 'rgba(255,255,255,0.9)',
+    borderRadius: 20,
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.1,
+    shadowRadius: 4,
+    elevation: 3,
   },
   circleContainer: {
     position: 'relative',
-    marginVertical: 8,
-  },
-  circle: {
-    width: 200,
-    height: 200,
-    borderRadius: 100,
-    justifyContent: 'center',
-    alignItems: 'center',
-    borderWidth: 6,
-    borderColor: '#ffffff',
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.1,
-    shadowRadius: 8,
-    elevation: 8,
-  },
-  circleReady: {
-    shadowColor: '#3b82f6',
-    shadowOpacity: 0.4,
-    shadowRadius: 16,
-  },
-  circleText: {
-    fontSize: 20,
-    fontWeight: 'bold',
-    color: '#ffffff',
-    marginTop: 6,
-  },
-  circleHint: {
-    fontSize: 11,
-    color: '#ffffff',
-    opacity: 0.8,
-    marginTop: 3,
   },
   confirmButton: {
     position: 'absolute',
-    bottom: 4,
-    right: 4,
-    width: 48,
-    height: 48,
-    borderRadius: 24,
-    backgroundColor: '#3b82f6',
+    bottom: 60,
+    right: -10,
+    width: 56,
+    height: 56,
+    borderRadius: 28,
+    backgroundColor: '#2563EB',
     justifyContent: 'center',
     alignItems: 'center',
-    borderWidth: 3,
+    borderWidth: 4,
     borderColor: '#ffffff',
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.2,
-    shadowRadius: 4,
-    elevation: 4,
+    shadowColor: '#2563EB',
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.4,
+    shadowRadius: 8,
+    elevation: 6,
   },
   cancelButton: {
     position: 'absolute',
-    bottom: -25,
-    left: 160, // 放在左下角
+    bottom: -22,
+    left: 155,
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 4,
-    padding: 10,
+    gap: 6,
+    paddingVertical: 10,
+    paddingHorizontal: 14,
+    backgroundColor: 'rgba(255,255,255,0.95)',
+    borderRadius: 20,
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.1,
+    shadowRadius: 4,
+    elevation: 3,
   },
   cancelButtonText: {
     fontSize: 12,
     color: '#6b7280',
-    fontWeight: '500',
+    fontWeight: '600',
   },
   viewPlanButton: {
     flexDirection: 'row',
